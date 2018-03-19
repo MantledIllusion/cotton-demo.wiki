@@ -1,8 +1,8 @@
 This tutorial will show you how to get independent beans injected into your bean.
 
-These techniques apply to singleton beans also, they are just written as independent bean tutorials so you only have one thing to care about will following the tutorials.
+These techniques apply to singleton beans also, they are just written as independent bean tutorials so you only have one thing to care about while following the tutorials.
 
-Independent beans are the default type of bean. They are instantiated, injected and life cycle handled, they are just not referenced by a singletonId. When only in need for a bean controlled by DI but only required in one place, use an independent bean.
+Independent beans are the default type of bean. They are instantiated, injected and life cycle handled. They are just not referenced by a singletonId. When only in need for a bean controlled by DI but only required in one place, use an independent bean.
 
 **>>> Check out the code of this tutorial using [this](https://github.com/MantledIllusion/cotton-demo/tree/02a_independent_bean_injection) branch.**
 
@@ -60,7 +60,9 @@ When the **_HomeView_** is injected because the user navigates to it, the field 
 
 # Injecting BeanTypeB: per private marked constructor
 
-Types with non-visible constructors (such as private) can also be injected, if that constructor is marked with _@Construct_. This is required, because otherwise injection of types would be possible whose non-visible constructors are non-visible for a reason. Thinking the other way around, private constructors annotated with _@Construct_ are perfect to force a developer not to manually instantiate a type, but to inject it; for example if that type absolutely requires life cycle management.
+Types with non-visible constructors (such as private) can also be injected, if that constructor is marked with _@Construct_. This is required, because otherwise injection of types would be possible whose non-visible constructors are non-visible for a reason; because their developer intended not to use them.
+
+Thinking the other way around, private constructors annotated with _@Construct_ are perfect to force a developer not to manually instantiate a type, but to inject it; for example if that type absolutely requires life cycle management.
 
 To demonstrate this, create a new class **_BeanTypeB_** in the package of **_HomeView_**:
 
@@ -98,7 +100,16 @@ Sometimes a sub bean has to be injected at constructor invocation (for example i
 
 Hura can use parametered constructors if all parameters are annotated with _@Inject_.
 
-Create a new class **_BeanWrapperC_** in the package of **_HomeView_**:
+First create new class **_BeanTypeC_** in the package of **_HomeView_**:
+
+```java
+public class BeanTypeC {
+
+	final String text = "C";
+}
+```
+
+Then create a new class **_BeanWrapperC_** in the package of **_HomeView_**:
 
 ```java
 public class BeanWrapperC {
@@ -129,7 +140,9 @@ Hura will detect the need to inject a **_BeanWrapperC_** instance into _**HomeVi
 
 # Injecting BeanTypeD: per manual injection by type
 
-There are situations when a sub bean is not needed upon injection of its parent bean, but later. For example, if a **_Presenter_** needs to open a dialog when a certain action happens on its view, the dialog needs to be injected into the **_Presenter_** as it requires life cycle management as well. But it should not be injected until the action occurrs for the first time, as the chance of the action never occurring might be high, so injecting it directly would cause unnecessary overhead.
+There are situations when a sub bean is not needed upon injection of its parent bean, but later. 
+
+For example, if a **_Presenter_** needs to open a dialog when a certain action happens on its view, the dialog needs to be injected into the **_Presenter_** as it requires life cycle management as well. But it should not be injected until the action occurrs for the first time, as the chance of the action never occurring might be high, so injecting it directly would cause unnecessary overhead.
 
 Instead, the sub bean should be created on demand; the way to go in this case is Hura's **_Injector_**. An **_Injector_** is basically the bean factory that executes the injection; such an **_Injector_** is used by the **_CottonUI_** itself when it injects the **_View_** mapped to the URL a user visits.
 
@@ -149,7 +162,7 @@ Then, let Hura inject an **_Injector_** into the **_HomeView_**:
 private Injector injector;
 ```
 
-It is important to note that the **_Injector_** is injected itself, not created by ```new()```; the reason is that the injector needs life cycle management itself, as it remembers the beans it created to enable their later destruction, so when **_HomeView_** is destroyed by **_CottonUI_** on navigation, **_HomeView_**'s injector will be triggered to destroy everything it has been creating as well.
+It is important to note that the **_Injector_** is injected itself, not created by ```new()```; the reason is that the injector needs life cycle management itself, as it remembers the beans it created to enable their later destruction, so when **_HomeView_** is destroyed by **_CottonUI_** on navigating away, **_HomeView_**'s injector will be triggered to destroy everything it has been created as well.
 
 Now add the following to the _buildUI()_ method:
 
@@ -159,14 +172,14 @@ layout.addComponent(new Label(injector.instantiate(BeanTypeD.class).text));
 
 As you can see, the **_Injector_** will be spontaneously called to instantiate a new instance of **_BeanTypeD_**, that is then directly used for its text.
 
-At this point it is worth noting that if remembered the instantiated **_BeanTypeD_** instance (for example by setting a field like 'currentDInstance' to it), we would be able to call the **_Injector_** at any time later to destruct the instance again, just as manually as it was created.
+At this point it is worth noting that if we remembered the instantiated **_BeanTypeD_** instance (for example by setting a field like 'currentDInstance' to it), we would be able to call the **_Injector_** at any time later to destruct the instance again, just as manually as it was created.
 
 
 # Injecting BeanTypeE: per manual injection by blueprint
 
-Giving the **_BeanTypeD_** class directly to the **_Injector_** for instantiation was only a convenience method of **_Injector_**. Behind the scenes, **_Injector_** uses **_Blueprint_** to instanciate beans.
+Giving the **_BeanTypeD_** class directly to the **_Injector_** for instantiation in the last tutorial was only a convenience method of **_Injector_**. Behind the scenes, **_Injector_** uses **_Blueprint_**s to instantiate beans.
 
-To create a **_Blueprint_**, create a new class **_BeanBlueprintE_** in the package of **_HomeView_**:
+To create a **_Blueprint_**, first create a new class **_BeanBlueprintE_** as a template in the package of **_HomeView_**:
 
 ```java
 public class BeanBlueprintE implements TypedBlueprintTemplate<BeanTypeE> {
@@ -178,7 +191,7 @@ public class BeanBlueprintE implements TypedBlueprintTemplate<BeanTypeE> {
 }
 ```
 
-As you can see, we used **_TypedBlueprintTemplate_** instead of the **_Blueprint_** class itself. The reason is that a **_Blueprint_** is not implemented, it is generated out of a template, because during the generation process all of the definitions in the template are parsed; for this example, we do not use any definition yet, instead we just return the bean type that should be instantiable out of the **_Blueprint_**.
+As you can see, we used **_TypedBlueprintTemplate_** instead of the **_Blueprint_** class itself. The reason is that a **_Blueprint_** is not implemented, it is generated out of a template, because during the generation process all of the definitions in the template are parsed; for this example, we do not use any definition yet, instead we just return the bean type that should be instantiable out of the **_Blueprint_** in the _getRootType()_ method.
 
 Next, we use the **_Blueprint_** in the _buildUI()_ method of the **_HomeView_**:
 
@@ -186,7 +199,7 @@ Next, we use the **_Blueprint_** in the _buildUI()_ method of the **_HomeView_**
 layout.addComponent(new Label(injector.instantiate(Blueprint.from(new BeanBlueprintE())).text));
 ```
 
-An instance of our template is generated into a **_Blueprint_**, that is then given to the **_Injector_** for instantiation. THe instantiated **_BeanTypeE_** instance is then used for its text.
+An instance of our template is generated into a **_Blueprint_**, that is then given to the **_Injector_** for instantiation. The instantiated **_BeanTypeE_** instance is then used for its text.
 
 
 
@@ -194,7 +207,7 @@ An instance of our template is generated into a **_Blueprint_**, that is then gi
 
 Using a **_Blueprint_** has the advantage of being able to define much more than just the bean type to instantiate; you could define singletons or properties, bind interface types to actually instantiable classes, etc.
 
-As a matter of fact, instead of registering the **_HomeView_** class directly at the **_UrlResourceRegistry_**, we could as well define a **_Blueprint_** that does some additional definition for us.
+As a matter of fact, instead of registering the **_HomeView_** class directly at the **_UrlResourceRegistry_**, we could as well define a **_Blueprint_** that does some additional defining for us.
 
 First, create an interface **_BeanPlaceholder_** in the package of **_HomeView_**:
 
@@ -212,7 +225,7 @@ To inject a bean of that interface type, go into _**HomeView**_ and add:
 private BeanPlaceholder placeHolder;
 ```
 
-Of course, Hura will not be able to inject that interface, as interfaces cannot be instantiated. But we can use **_Blueprint_** bean allocation definitions to let it know. To do that, create a class **_HomeViewBlueprint_** in the package of **_HomeView_**:
+Of course, Hura will not be able to inject that interface, as interfaces cannot be instantiated. But we can use **_Blueprint_** bean allocation definitions to let it know which implementation of the interface to use. To do that, create a class **_HomeViewBlueprint_** in the package of **_HomeView_**:
 
 ```java
 public class HomeViewBlueprint implements TypedBlueprintTemplate<HomeView> {
@@ -229,7 +242,7 @@ public class HomeViewBlueprint implements TypedBlueprintTemplate<HomeView> {
 }
 ```
 
-Like in the example before, the _getRootType()_ method returns the class the **_Blueprint_** can be used to instantiate, but additionally, we added a method _define()_ (actually, it is completely irrelevant how it is named).
+Like in the example before, the _getRootType()_ method returns the class the **_Blueprint_** can be used to instantiate, but additionally, we added a method _define()_ (actually, it is completely irrelevant how it is named; it's only important that the method is annotated and returns a specific type).
 
 When the template is parsed during **_Blueprint_** generation, the _define()_ method will be found by its _@Define_ annotation and invoked. When a defining method is found whose return type is **_BeanAllocation_**, then **_BeanAllocation_**'s generic type in the method's signature is used as the allocation type.
 
@@ -245,11 +258,13 @@ static {
 }
 ```
 
-When the **_HomeView_**'s URL is now visited, the **_CottonDemoUI_** will use the **_Blueprint_** for injection. Using the **_Blueprint_**, the **_CottonDemoUI_**'s **_Injector_** will instantiate **_HomeView_**. Upon injecting the view, it will stumple open the annotated **_BeanPlaceholder_** interface, which it will be resolved using the type allocation to **_BeanTypeF_**, causing a **_BeanTypeF_** instance to be instantiated and injected into the view.
+When the **_HomeView_**'s URL is now visited, the **_CottonDemoUI_** will use the **_Blueprint_** for injection. Using the **_Blueprint_**, the **_CottonDemoUI_**'s **_Injector_** will instantiate **_HomeView_**.
+
+Upon injecting the view, it will stumple open the annotated **_BeanPlaceholder_** interface, which it will be resolved using the defined type allocation to **_BeanTypeF_**, causing a **_BeanTypeF_** instance to be instantiated and injected into the view.
 
 
 # Final words
 
-Note that these injection techniques are cleanly seperated into single tutorials, but they are completely compatible to be combined with each other.
+Note that the injection techniques shown above are cleanly seperated into single tutorials, but they are completely compatible to be combined with each other.
 
 You could instantiate a type A using a **_Blueprint_** generated out of a template for A, where A has a constructor requiring an injected bean implementing interface I, which is resolved using a bean allocation to the I implementing type B in A's template, while B has a private (but with _@Construct_ annotated) constructor.
