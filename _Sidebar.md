@@ -1,3 +1,4 @@
 * [Home](https://github.com/MantledIllusion/cotton-demo/wiki)
-* [01. Getting Started](https://github.com/MantledIllusion/cotton-demo/wiki/01.-Getting-Started)
-* [02. Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02.-Injection)
+* [01 Getting Started](https://github.com/MantledIllusion/cotton-demo/wiki/01-Getting-Started)
+* 02 Injection
+  * [a) Independent Bean Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02a-Independent-Bean-Injection)
