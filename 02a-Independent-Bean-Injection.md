@@ -1,0 +1,1 @@
+This tutorial will show you how to get independent beans injected into your bean.
