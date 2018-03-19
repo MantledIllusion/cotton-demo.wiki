@@ -4,6 +4,8 @@ These techniques apply to singleton beans also, they are just written as indepen
 
 Independent beans are the default type of bean. They are instantiated, injected and life cycle handled, they are just not referenced by a singletonId. When only in need for a bean controlled by DI but only required in one place, use an independent bean.
 
+**>>> Check out the code of this tutorial using [this](https://github.com/MantledIllusion/cotton-demo/tree/02a_independent_bean_injection) branch.**
+
 # Preperation
 
 In HomeView, exchange the _buildUI()_ method with this:
