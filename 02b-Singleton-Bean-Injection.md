@@ -135,16 +135,16 @@ layout.addComponent(new Label("Sequence singleton2 # in manually injected bean a
 
 When **_HomeView_** is now visited, the singleton of SINGLETON_ID_2 is the same in a2 and b2 as it is in the **_HomeView_** where it is instantiated manually.
 
-**_Blueprint_** offers static methods to in-line creating **_Blueprint_**s without having to implement a template; convenience methods for cases like this, when all you want to define is the type to inject and some predefinables.
+The **_Blueprint_** class offers static methods to in-line creating **_Blueprint_** instances without having to implement a template; convenience methods for cases like this, when all you want to define is the type to inject and some predefinables.
 
-The **_Blueprint_**s created on the go now define the singleton instance to inject on SINGLETON_ID_2, which frees Hura from needing to create them on the go.
+The two **_Blueprint_** instances created on the go now define the singleton instance to inject on SINGLETON_ID_2, which frees Hura from needing to create them on the go.
 
 
 # Global Singletons
 
 ## Understanding Globality
 
-Until now, we have only seen **_Injector_**s that are injected themselves. That is normal, because the only injector instantiated manually is owned by the **_CottonUI_**. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
+Until now, we have only seen **_Injector_** instances that are injected themselves. That is normal, because the only injector instantiated manually is owned by the **_CottonUI_**. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
 
 That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**.
 
