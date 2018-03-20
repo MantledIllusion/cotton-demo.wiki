@@ -36,11 +36,11 @@ Now we can add labels with the text of every singleton we inject into **_HomeVie
 
 An injection sequence is a traversing sequence of injections that automatically trigger each other from a root of manually calling an **_Injector_** once for a single instantiation. Every bean that gets injected during that call (regardless whether for an **@Inject** annotated field, constructor parameter or whatever) belongs to the same injection sequence, no matter how deep the injection of sub beans goes.
 
-An injection sequence can have sub sequences, when the parent sequence injects an **_Injector_**; any instantiation call to that **_Injector_** will be a sub sequence to the sequence that injected the **_Injector_**.
+An injection sequence can have sub sequences as long as the parent sequence injects an **_Injector_**; any manual instantiation call to that **_Injector_** will be a sub sequence to the sequence that injected the **_Injector_**.
 
-Note that if an injected **_Injector_** is called for instantiation during any running injection sequence (no matter if its the one that injected the **_Injector_** or not), that call still causes a sub sequence. If a manual injection has to be performed during a running injection sequence that has to be done inside that very well sequence, use the **_TemporalInjectorCallback_**.
+Note that if an injected **_Injector_** is called for instantiation during any running injection sequence (no matter if its the one that injected the **_Injector_** or not), that call still causes a sub sequence, even though it is nested into the other injection. If a manual injection has to be performed during a running injection sequence that has to be done inside the context of that very well sequence, use the **_TemporalInjectorCallback_**.
 
-Due to that nature, injection sequences form a tree-like shape, the injection tree, with new branches forming at every manual instantiation call on an **_Injector_**.
+Due to their nature, injection sequences form a tree-like shape, the injection tree, with new branches forming at every manual instantiation call on an **_Injector_**.
 
 Sequence singletons are shared between all beans of the injection sequence they are introduced in and all of that sequence's sub sequences.
 
@@ -109,16 +109,16 @@ layout.addComponent(new Label("Sequence singleton2 # in manually injected bean a
 
 If visiting the **_HomeView_** in the browser now, you will see that the singletons with SINGLETON_ID_1 all print the same system hash code; they are all the same instances, no matter whether they are injected into the **_HomeView_**, the **_HomeView_**'s direct sub bean of the type **_BeanWithSequenceSingleton1_** or into the manually injected instances of the type **_BeanWithSequenceSingleton1and2_**.
 
-The reason is, that the injections into **_HomeView_** and **_BeanWithSequenceSingleton1_** are done during the same injection sequence, the one started by the **_CottonUI_** when the **_HomeView_**'s URL is visited. Although being in different injection sequences, the injections of SINGLETON_ID_1 in both of the **_BeanWithSequenceSingleton1and2_** instances lead to the same singleton instance, as both of the sequences are sub sequences of the same parent sequence in which the singleton was introduced.
+The reason is that the injections into **_HomeView_** and **_BeanWithSequenceSingleton1_** are done during the same injection sequence, the one started by the **_CottonUI_** when the **_HomeView_**'s URL is visited. Although being in different injection sequences, the injections of SINGLETON_ID_1 in both of the **_BeanWithSequenceSingleton1and2_** instances lead to the same singleton instance, as both of the sequences are sub sequences of the same parent sequence in which the singleton was introduced.
 
-The injection of SINGLETON_ID_2 in the **_BeanWithSequenceSingleton1and2_** instances is different; at the moment of triggering both of their injection sequences, the singleton is not defined in their parent sequence, so it will be defined in both of these sequences downstream, but not across, so the singleton of one is not available to the other.
+The injection of SINGLETON_ID_2 in the **_BeanWithSequenceSingleton1and2_** instances is different; at the moment of triggering both of their injection sequences, the singleton is not defined in their parent sequence, so it will be defined in both of these sequences downstream (but neither up nor across), so the singleton of one is not available to the other.
 
 The feature of downstream sequence singleton availability comes in extremely handy when instantiating multiple instances of the same type at the same injector, where all of these instances need a singleton for themselves and their sub beans that cannot be accessed from outside. For example, you could instantiate 3 instances of the same address **_View_**, each with their own model singleton (a contact, a billing and a shipping address). Since every singleton is just shared between a single and its sub beans, no other one of the views would interfere with their address model; to be exact, they would not even be able to recognize these IS another model than their own.
 
 
 ## Sequence Singleton Predefinition
 
-As being said at the end of last tutorial, injecting the same type multiple times while predefining a different singleton every time is a powerful tool, but how to we predefine sequence singletons? as 
+As being said at the end of last tutorial, injecting the same type multiple times while predefining a different singleton every time is a powerful tool, but how to we predefine sequence singletons?
 
 In the previous tutorial they were created by Hura on demand during the injection sequences; when defining injection preconditions is needed, the one tool to use is the **_Blueprint_**.
 
@@ -146,11 +146,11 @@ The two **_Blueprint_** instances created on the go now define the singleton ins
 
 Until now, we have only seen **_Injector_** instances that are injected themselves. That is normal, because the only injector instantiated manually is owned by the **_CottonUI_**. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
 
-That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**. The global singleton pool is a pool whose singletons are available in every injection sequence of the whole tree; in fact, the sequence in which a global singleton was defined in has absolutely no effect on the singleton at all.
+That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**. The global singleton pool is a pool whose singletons are available in every injection sequence of the whole tree; in fact, the sequence in which a global singleton was defined in has absolutely no effect on the singleton's availability at all.
 
 Just as sequence singletons, global singletons can be instantiated on demand. Just note that when they are, they do have an injection sequence for their own that is no sub sequence of the running sequence, so no sequence singletons of can be taken over into their injection.
 
-Alternatively, global singletons can be predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** is not possible, as that would cause two injections that are triggered on the root injector at different times with absolutely the same preconditions to potentially have unequal results. 
+Alternatively, global singletons can be predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** later is not possible, as that would cause two injections that are triggered on the root injector at different times with absolutely the same preconditions to potentially have unequal results. 
 
 
 ## Injecting Global Singletons
@@ -189,9 +189,13 @@ public class BeanWithGlobalSingleton1 {
 
 ```
 
-By setting the _singletonMode_ attribute of the _@Inject_ annotation to global, we instruct Hura to take the singleton from the global singleton pool.
+By setting the _singletonMode_ attribute of the _@Inject_ annotation to global, we instruct Hura to take the singleton from the global singleton pool. 
 
-Now add these lines to the **_HomeView_**:
+The default mode for singletons is sequence, since sequence singletons are needed more often in frontend injection; in the typical n-layers deep view structure of a frontend, each layer downstream gets more specialized for a specific task. As a result, the demand for singletons only available to child views risies with every layer, so expecially in big frontends with lots of nested views and singletons the advantage of having sequence singletons as default is high.
+
+This is especially true when you think of the tree like view structure as equivalent of the injection tree. Having global singletons as the default would require the developer to remind manually using the sequence mode over and over again in order not to break anything; singleton names like "model" seem to make sense, but are potentially dangerous since the probability of having another "model" named singleton in the global pool is much, much higher than having one in the sequence pool.
+
+To continue, add these lines to the **_HomeView_**:
 
 ```java
 BeanWithGlobalSingleton1 c = this.injector.instantiate(BeanWithGlobalSingleton1.class);
@@ -207,7 +211,7 @@ You will see that altough the beans **c** and **d** where created in completely 
 
 ## Global Singleton Predefinition
 
-In the predefinition tutorial of sequence singletons we gave the sequence singletons to the **_Blueprint_** for injection to get our expected result. All singletons defined them, in fact, are seen as sequence singletons. If it would be possible to define global singletons in a **_Blueprint_**, it could happen that an already injected bean with reference to that singleton would have a different instance than a second bean that was injected later using a **_Blueprint_** that redefines the singleton, creating irreproducible behavior.
+In the predefinition tutorial of sequence singletons we gave the sequence singletons to the **_Blueprint_** for injection to get our expected result. All singletons defined a **_Blueprint_**, in fact, are interpreted as sequence singletons. If it would be possible to define global singletons in a **_Blueprint_**, it could happen that an already injected bean with reference to that singleton would have a different instance than a second bean that was injected later using a **_Blueprint_** redefining the singleton, creating irreproducible behavior.
 
 As being said before, global singletons can be predefined at the creation of the root injector. Since the root injector in Cotton is nested in the **_CottonUI_**, global singletons can be predefined there.
 
@@ -217,9 +221,13 @@ To do that, go to the **_CottonDemoUI_** and add the following line to its _conf
 configuration.registerPredefinables(Singleton.of(GlobalSingleton.SINGLETON_ID_2, new GlobalSingleton("globally defined!")));
 ```
 
-We have now predefined the singleton globally for everything that is injected from the **_CottonUI_** as the injection tree's root (which is, you know, everything). This is extremely helpful if you like to combine different DI systems together. For example, as we are using Spring Boot here, we could let Spring define us a web service adapter singleton that we **_@Autowire_** to our **_CottonDemoUI_** and then predefine there as a global singleton for Hura.
+We have now predefined the singleton globally for everything that is injected from the **_CottonUI_** as the injection tree's root (which is, as you know, everything). 
 
-Now create the class **_BeanWithGlobalSingleton2_** in **_HomeView_**'s package:
+This is extremely helpful if you like to combine different DI systems together. For example, as we are using Spring Boot here, we could define a web service adapter singleton in the Spring Context that we **_@Autowire_** to our **_CottonDemoUI_** and then predefine there as a global singleton for Hura. Spring would still be responsible for the singleton, but it would be available for Hura injected beans also.
+
+You could also register autowired Spring beans as sequence singletons; you could implement a **_Blueprint_** template for every of your addressed views and make them Spring components. Then let Spring inject those templates into your **_CottonUI_** where you add them to the **_UrlResourceRegistry_**. If you want a Spring bean for just one view as a sequence singleton, autowire it into the corresponding template and then create a define method for a Hura singleton that returns the bean.
+
+Back to topic: create the class **_BeanWithGlobalSingleton2_** in **_HomeView_**'s package:
 
 ```java
 public class BeanWithGlobalSingleton2 {
