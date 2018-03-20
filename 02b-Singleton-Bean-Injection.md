@@ -146,10 +146,101 @@ The two **_Blueprint_** instances created on the go now define the singleton ins
 
 Until now, we have only seen **_Injector_** instances that are injected themselves. That is normal, because the only injector instantiated manually is owned by the **_CottonUI_**. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
 
-That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**.
+That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**. The global singleton pool is a pool whose singletons are available in every injection sequence of the whole tree; in fact, the sequence in which a global singleton was defined in has absolutely no effect on the singleton at all.
 
-Global singletons have to be completely predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** is not possible, as that would cause two injections that are triggered on the root injector with absolutely the same preconditions to potentially have unequal results.
+Just as sequence singletons, global singletons can be instantiated on demand. Just note that when they are, they do have an injection sequence for their own that is no sub sequence of the running sequence, so no sequence singletons of can be taken over into their injection.
+
+Alternatively, global singletons can be predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** is not possible, as that would cause two injections that are triggered on the root injector at different times with absolutely the same preconditions to potentially have unequal results. 
 
 
 ## Injecting Global Singletons
 
+Create a class **_GlobalSingleton_** in the package of **_HomeView_**:
+
+```java
+public class GlobalSingleton {
+	
+	static final String SINGLETON_ID_1 = "GlobalSingleton1";
+	public static final String SINGLETON_ID_2 = "GlobalSingleton2";
+	
+	public final String id;
+	
+	@Construct
+	private GlobalSingleton() {
+		this("Constructed by injection");
+	}
+
+	public GlobalSingleton(String id) {
+		this.id = id;
+	}
+}
+```
+
+The private no-args constructor is for on-demand injection, so it sets the id accordingly.
+
+Then create the class **_BeanWithGlobalSingleton1_** in the same package:
+
+```java
+public class BeanWithGlobalSingleton1 {
+
+	 @Inject(value=GlobalSingleton.SINGLETON_ID_1, singletonMode=SingletonMode.GLOBAL)
+	 GlobalSingleton globalSingleton1;
+}
+
+```
+
+By setting the _singletonMode_ attribute of the _@Inject_ annotation to global, we instruct Hura to take the singleton from the global singleton pool.
+
+Now add these lines to the **_HomeView_**:
+
+```java
+BeanWithGlobalSingleton1 c = this.injector.instantiate(BeanWithGlobalSingleton1.class);
+BeanWithGlobalSingleton1 d = this.injector.instantiate(BeanWithGlobalSingleton1.class);
+layout.addComponent(new Label(
+		"Global singleton1 # in manually injected bean c: " + System.identityHashCode(c.globalSingleton1)
+				+ "; Global singleton1 # in manually injected bean d: "
+				+ System.identityHashCode(d.globalSingleton1)));
+```
+
+You will see that altough the beans **c** and **d** where created in completely different injection sequences, the injected global singleton of each of them is the same.
+
+
+## Global Singleton Predefinition
+
+In the predefinition tutorial of sequence singletons we gave the sequence singletons to the **_Blueprint_** for injection to get our expected result. All singletons defined them, in fact, are seen as sequence singletons. If it would be possible to define global singletons in a **_Blueprint_**, it could happen that an already injected bean with reference to that singleton would have a different instance than a second bean that was injected later using a **_Blueprint_** that redefines the singleton, creating irreproducible behavior.
+
+As being said before, global singletons can be predefined at the creation of the root injector. Since the root injector in Cotton is nested in the **_CottonUI_**, global singletons can be predefined there.
+
+To do that, go to the **_CottonDemoUI_** and add the following line to its _configure()_ method:
+
+```java
+configuration.registerPredefinables(Singleton.of(GlobalSingleton.SINGLETON_ID_2, new GlobalSingleton("globally defined!")));
+```
+
+We have now predefined the singleton globally for everything that is injected from the **_CottonUI_** as the injection tree's root (which is, you know, everything). This is extremely helpful if you like to combine different DI systems together. For example, as we are using Spring Boot here, we could let Spring define us a web service adapter singleton that we **_@Autowire_** to our **_CottonDemoUI_** and then predefine there as a global singleton for Hura.
+
+Now create the class **_BeanWithGlobalSingleton2_** in **_HomeView_**'s package:
+
+```java
+public class BeanWithGlobalSingleton2 {
+
+	 @Inject(value=GlobalSingleton.SINGLETON_ID_2, singletonMode=SingletonMode.GLOBAL)
+	 GlobalSingleton globalSingleton2;
+}
+```
+
+At last, add these lines to **_HomeView_**:
+
+```java
+BeanWithGlobalSingleton2 e = this.injector.instantiate(BeanWithGlobalSingleton2.class);
+layout.addComponent(new Label("The predefined Global singleton has the id '"+e.globalSingleton2.id+"'"));
+```
+
+If the global singleton 2 were not predefined, its id would have to be "Constructed by injection" as that is the only constructor Hura could use for its injection, but since it's predefined, it has the exact id we entered in the **_CottonDemoUI_**.
+
+
+# Final Words
+
+The concept of singletons should not be new to experienced developers, but understanding how Hura's singleton pools work is a quite unique concept that might seem new.
+
+Nonetheless, it is a concept that allows lots of flexibility inside Hura's injection sequence concept, so make sure to understand it the best you can; it can save you out of a lot of development dead-ends.
