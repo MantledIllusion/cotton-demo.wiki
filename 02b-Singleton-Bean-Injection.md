@@ -148,7 +148,7 @@ Until now, we have only seen **_Injector_** instances that are injected themselv
 
 That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**.
 
-Global singletons have to be completely predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** is not possible, as that would cause two injections that are triggered on the root injector with absolutely the same preconditions to potentially have unequal results. Also, in contrary to sequence singletons, global singletons HAVE TO be predefined; they cannot be created on demand.
+Global singletons have to be completely predefined in the moment the root **_Injector_** is created. Adding more global singletons to an existing root **_Injector_** is not possible, as that would cause two injections that are triggered on the root injector with absolutely the same preconditions to potentially have unequal results.
 
 
 ## Injecting Global Singletons
