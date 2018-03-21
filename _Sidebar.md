@@ -4,3 +4,5 @@
   * [a) Independent Bean Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02a-Independent-Bean-Injection)
   * [b) Singleton Bean Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02b-Singleton-Bean-Injection)
   * [c) Property Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02c-Property-Injection)
+* 03 Event Handling
+  * [a) Handling Component Events](https://github.com/MantledIllusion/cotton-demo/wiki/03a-Handling-Component-Events)
