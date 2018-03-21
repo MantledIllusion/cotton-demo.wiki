@@ -11,3 +11,4 @@
   * [a) Query Parameters](https://github.com/MantledIllusion/cotton-demo/wiki/04a-Query-Parameters)
   * [b) Cookies](https://github.com/MantledIllusion/cotton-demo/wiki/04b-Cookies)
   * [c) Localization](https://github.com/MantledIllusion/cotton-demo/wiki/04c-Localization)
+  * [d) Navigation](https://github.com/MantledIllusion/cotton-demo/wiki/04d-Navigation)
