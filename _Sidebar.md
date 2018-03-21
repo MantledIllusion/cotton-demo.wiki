@@ -6,3 +6,4 @@
   * [c) Property Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02c-Property-Injection)
 * 03 Event Handling
   * [a) Handling Component Events](https://github.com/MantledIllusion/cotton-demo/wiki/03a-Handling-Component-Events)
+  * [b) Handling Bus Events](https://github.com/MantledIllusion/cotton-demo/wiki/03b-Handling-Bus-Events)
