@@ -2,7 +2,7 @@ This Wiki will show you some in-depth examples on how to utilize Cotton.
 
 The master of the **cotton-demo** repository is the basis all of the tutorials work with. It is based on a [Spring Initializr](https://start.spring.io/) with a Vaadin dependency; then Vaadin was exchanged with Cotton.
 
-The repositories' branches are related to the tutorials you will find in this wiki.
+The repositories' branches are related to the tutorials you will find in this wiki. The wiki always starts with the master as a basis; at the end of each tutorial, the code of the respective branch will be reached.
 
 The master and all of the branches can be started directly from your IDE by running the **CottonDemoApplication**'s _main()_ method; Spring Boot will start up an embedded local Tomcat that runs your Cotton application. 
 
