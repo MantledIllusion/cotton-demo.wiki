@@ -7,3 +7,5 @@
 * 03 Event Handling
   * [a) Handling Component Events](https://github.com/MantledIllusion/cotton-demo/wiki/03a-Handling-Component-Events)
   * [b) Handling Bus Events](https://github.com/MantledIllusion/cotton-demo/wiki/03b-Handling-Bus-Events)
+* 04 The Web Environment
+  * [a) Query Parameters](https://github.com/MantledIllusion/cotton-demo/wiki/04a-Query-Parameters)
