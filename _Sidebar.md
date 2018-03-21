@@ -3,3 +3,4 @@
 * 02 Injection
   * [a) Independent Bean Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02a-Independent-Bean-Injection)
   * [b) Singleton Bean Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02b-Singleton-Bean-Injection)
+  * [c) Property Injection](https://github.com/MantledIllusion/cotton-demo/wiki/02c-Property-Injection)
