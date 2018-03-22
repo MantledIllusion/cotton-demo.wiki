@@ -13,3 +13,5 @@
   * [c) Localization](https://github.com/MantledIllusion/cotton-demo/wiki/04c-Localization)
   * [d) Navigation](https://github.com/MantledIllusion/cotton-demo/wiki/04d-Navigation)
   * [e) Authorization](https://github.com/MantledIllusion/cotton-demo/wiki/04e-Authorization)
+* 05 Components
+  * [a) Component Factorizing](https://github.com/MantledIllusion/cotton-demo/wiki/05a-Component-Factorizing)
