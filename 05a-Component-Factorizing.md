@@ -31,10 +31,10 @@ Then we go over to the HomeView and replace the _buildUI()_ method with this cod
 private static final Resource VAADIN_LOGO = new ClassResource("/vaadin_logo.png");
 	
 private static final OptionPattern<TextField> TEXTFIELD_PATTERN = OptionPattern.of(
-	SizingPattern.withExactWidth(200).andExactHeight(30).build(),
+	SizingPattern.ofExactSize(200, 30),
 	PresetPattern.forTextField().withMaxLength(10).withPlaceholder("textfield.placeholder").build(),
 	NamingPattern.withCaption("textfield.caption.factorized", true).andDescription("textfield.description").build(),
-	StylingPattern.withIcon(VAADIN_LOGO).andStyle(ValoTheme.TEXTFIELD_BORDERLESS).build());
+	StylingPattern.withIcon(VAADIN_LOGO).andFinalStyle(ValoTheme.TEXTFIELD_BORDERLESS));
 
 @Override
 protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwable {
