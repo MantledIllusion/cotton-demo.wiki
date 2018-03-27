@@ -57,7 +57,7 @@ public class HomePresenter extends Presenter<HomeView> {
 
 There are a few remarkable things here.
 
-First, we extend the **_Presenter_** class, where **_HomeView_** is the generic type. That enables us to define on **_Presenter_** side what type of **_View_** we are presenting; as a result, the **_getView()_** method returns exactly that **_View_** type.
+First, we extend the **_Presenter_** class, where **_HomeView_** is the generic type. That enables us to define on **_Presenter_** side what type of **_View_** we are presenting; as a result, the _getView()_ method returns exactly that **_View_** type.
 
 Next we have added a method called _handleBtnClicked()_. Since it is annotated with _@Listen_, it is destined to listen to some active component of the **_Presenter_**'s **_View_**. We can define which component to listen to by giving the componentId of our button using _@ActiveComponent_. Note that we can add as many active components to listen to to the annotation as we want; if we specify no component in particular, we are even listening to all active components that are registered on the **_View_**.
 
