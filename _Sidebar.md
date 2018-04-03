@@ -15,3 +15,5 @@
   * [e) Authorization](https://github.com/MantledIllusion/cotton-demo/wiki/04e-Authorization)
 * 05 Components
   * [a) Component Factorizing](https://github.com/MantledIllusion/cotton-demo/wiki/05a-Component-Factorizing)
+* 06 The Model
+  * [a) Simple Data Binding](https://github.com/MantledIllusion/cotton-demo/wiki/06a-Simple-data-binding)
