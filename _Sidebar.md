@@ -19,3 +19,4 @@
   * [a) Simple Data Binding](https://github.com/MantledIllusion/cotton-demo/wiki/06a-Simple-data-binding)
   * [b) Listed Data Binding](https://github.com/MantledIllusion/cotton-demo/wiki/06b-Listed-data-binding)
   * [c) Model Manipulation](https://github.com/MantledIllusion/cotton-demo/wiki/06c-Model-Manipulation)
+  * [d) Validation](https://github.com/MantledIllusion/cotton-demo/wiki/06d-Validation)
