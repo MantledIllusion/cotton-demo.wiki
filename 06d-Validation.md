@@ -44,11 +44,11 @@ As we did before, add a **_ModelProperties_** class:
 ```java
 public interface ModelProperties {
 
-	public static final DefiniteModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
+	public static final ReadOnlyModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
 
-	public static final DefiniteModelProperty<Model, Integer> DIVIDABLEBY3 = MODEL.registerChild("dividableBy3",
+	public static final ModelProperty<Model, Integer> DIVIDABLEBY3 = MODEL.registerChild("dividableBy3",
 			model -> model.getDividableBy3(), (model, integer) -> model.setDividableBy3(integer));
-	public static final DefiniteModelProperty<Model, Integer> DIVIDABLEBY7 = MODEL.registerChild("dividableBy7",
+	public static final ModelProperty<Model, Integer> DIVIDABLEBY7 = MODEL.registerChild("dividableBy7",
 			model -> model.getDividableBy7(), (model, integer) -> model.setDividableBy7(integer));
 }
 ```
@@ -65,7 +65,7 @@ Create a new package named _.../demo/validators_ and add the following class to 
 ```java
 public class StringToIntegerConverter implements Converter<String, Integer> {
 
-	private static final String NULL = "null";
+	private static final String ZERO = "zero";
 	private static final String NUMBER_REGEX = "\\d+";
 	
 	@Override
@@ -75,7 +75,7 @@ public class StringToIntegerConverter implements Converter<String, Integer> {
 
 	@Override
 	public Integer toProperty(String value) {
-		return value == null ? null : (value.equals(NULL) ? 0 : Integer.parseInt(value));
+		return value == null ? null : (value.equals(ZERO) ? 0 : Integer.parseInt(value));
 	}
 
 	@Override
@@ -87,7 +87,7 @@ public class StringToIntegerConverter implements Converter<String, Integer> {
 				if (val > Integer.MAX_VALUE || val < Integer.MIN_VALUE) {
 					errors.add(ValidationError.of("Number is to big for an Integer"));
 				}
-			} else if (value.equals(NULL)) {
+			} else if (value.equals(ZERO)) {
 				errors.add(ValidationError.of("Numbers should be written numerically.", ErrorLevel.WARNING));
 			} else {
 				errors.add(ValidationError.of("The given value is no parsable number."));
@@ -104,7 +104,7 @@ First we implemented the **_toField()_** and **_toProperty()_** methods. Both of
 
 Noticed that we did not implement anything to prevent strings that are unparsable in the **_toProperty()_** method? We don't need to. What we need to do is create a **_ValidationError_** if that happens, so conversion is not triggered in the first place. To do this, we override the _validateInput()_ method which is **_InputValidator_** method default-implemented by **_Converter_** to not return any error at all.
 
-The method may return 0->n errors, with 1 **_ErrorLevel_** >= **ERROR** type of error being enough to prevent the conversion. In this implementation, we first check that the input only consists of numbers. If it does, we also check that the number is not bigger than anything that fits into an **_Integer_**. If it's not numbers-only, we check whether the String input equals "null" (so the user wanted to write the number as a word), then we return a **_ErrorLevel_**.**WARNING** that numbers should be written in numeric fashion; since its only a warning its no ko-criteria that will prevent conversion, which is why **_toProperty()_** handles the input="null" case. If the input is neither numeric nor equals "null", we simple create an error that the input is not parsable.
+The method may return 0->n errors, with 1 **_ErrorLevel_** >= **ERROR** type of error being enough to prevent the conversion. In this implementation, we first check that the input only consists of numbers. If it does, we also check that the number is not bigger than anything that fits into an **_Integer_**. If it's not numbers-only, we check whether the String input equals "zero" (so the user wanted to write the number as a word), then we return a **_ErrorLevel_**.**WARNING** that numbers should be written in numeric fashion; since its only a warning its no ko-criteria that will prevent conversion, which is why **_toProperty()_** handles the input="zero" case. If the input is neither numeric nor equals "zero", we simple create an error that the input is not parsable.
 
 Now its time to use the **_StringToIntegerConverter_**. Exchange the _buildUI()_ method in **_HomeView_** with this:
 
@@ -149,7 +149,7 @@ public class HomePresenter extends Presenter<HomeView> {
 }
 ```
 
-Thats already enough. If you visit **_HomeView_** now, you will see the two fields. If you type in a number, nothing will happen. Type in "null" and the warning will be displayed. Type in anything else and you will receive the error.
+Thats already enough. If you visit **_HomeView_** now, you will see the two fields. If you type in a number, nothing will happen. Type in "zero" and the warning will be displayed. Type in anything else and you will receive the error.
 
 
 ## Implement Property Validation
@@ -243,4 +243,4 @@ private void handleValidateClick(ClickEvent event) {
 
 As you can see we build a **_ValidationContext_** as our set of **_PropertyValidator_** implementations to apply. If the button is clicked, we use **_ModelContainer_**.**_validate()_** to apply the context and return the result.
 
-If you visit **_HomeView_** again, all of the first stage's validations will still be in place. If they all validate successfully, pressing the **_Button_** will trigger the second stage validations. Note what happens if you set one field to "null" now: the warning will always be there, no matter if the other field has some unparsable value, is <17 or even if it is >=17 so the second stage validates successfully.
+If you visit **_HomeView_** again, all of the first stage's validations will still be in place. If they all validate successfully, pressing the **_Button_** will trigger the second stage validations. Note what happens if you set one field to "zero" now: the warning will always be there, no matter if the other field has some unparsable value, is <17 or even if it is >=17 so the second stage validates successfully.
