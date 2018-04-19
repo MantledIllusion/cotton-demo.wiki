@@ -19,10 +19,19 @@ We create a new package _.../demo/model_ and add these two classes to it:
 ```java
 public class Model {
 
+	private final String readOnly;
 	private SubObject subObject;
+
+	public Model(String readOnly) {
+		this.readOnly = readOnly;
+	}
 
 	public SubObject getSubObject() {
 		return subObject;
+	}
+
+	public String getReadOnly() {
+		return readOnly;
 	}
 
 	public void setSubObject(SubObject subObject) {
@@ -46,7 +55,7 @@ public class SubObject {
 }
 ```
 
-As you can see, the **_Model_** class has a single field of the other class **_SubObject_**, including getter and setter. **_SubObject_** itself has a **_String_** field, also with getter and setter.
+As you can see, **_Model_** class has a final field **readOnly**, which will not be writeable. Also, the **_Model_** has a field of the other class **_SubObject_**, including getter and setter. **_SubObject_** itself has a **_String_** field, also with getter and setter.
 
 
 ## Declaring the Model Properties
@@ -60,12 +69,15 @@ So in the same directory, we add the following interface:
 ```java
 public interface ModelProperties {
 
-	public static final DefiniteModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
-	
-	public static final DefiniteModelProperty<Model, SubObject> SUBOBJECT = MODEL.registerChild("subObject",
+	public static final ReadOnlyModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
+
+	public static final ReadOnlyModelProperty<Model, String> READONLY = MODEL.registerChild("readOnly",
+			model -> model.getReadOnly());
+
+	public static final ModelProperty<Model, SubObject> SUBOBJECT = MODEL.registerChild("subObject",
 			model -> model.getSubObject(), (model, subObject) -> model.setSubObject(subObject));
-	
-	public static final DefiniteModelProperty<Model, String> STRINGVALUE = SUBOBJECT.registerChild("stringValue",
+
+	public static final ModelProperty<Model, String> STRINGVALUE = SUBOBJECT.registerChild("stringValue",
 			subObject -> subObject.getStringValue(), (subObject, stringValue) -> subObject.setStringValue(stringValue));
 }
 ```
@@ -74,17 +86,15 @@ We are using an interface because our type **_ModelProperties_** is just used as
 * 1st: The model type, which declares the absolute root type of our model
 * 2nd: The property type, which declares the type of the property we are declaring.
 
-In the class, we first declare the property that also is the model's very root: the model itself. It has no parent, so we statically call **_ModelProperty_**._rootChild()_. Note that the **_String_** argument defining the name is optional; we only need it if we want to find a property by its name later.
+In the class, we first declare the property that also is the model's very root: the model itself. It has no parent, so we statically call **_ModelProperty_**._rootChild()_ (in fact we can statically call every property defining type; they all have the methods necessary to create a root property). Note that the **_String_** argument to the property defining the name is optional; we only need it if we want to find a property by its name later.
 
-For the second property **SUBOBJECT** we do not create the property statically again; instead, we register it as a child to our model's root property using **MODEL**._registerChild()_. As a result, we have to give a getter and a setter to the method that retrieve/write the property to it's parent, the model. We can do that by declaring some short Java8 Lambdas, and done.
+For the property **SUBOBJECT** we do not create the property statically again; instead, we register it as a child to our model's root property using **MODEL**._registerChild()_. To do that, we have to give a getter and a setter to the method that retrieve/write the property to it's parent, the model. We can do that by declaring some short Java8 Lambdas, and done.
 
 In a very similar way, we register **STRINGVALUE** as a child to **SUBOBJECT**.
 
-There are 2 things to note here.
+In the case of **READONLY**, we only define a getter; as a result, the returned property is a **_ReadOnlyModelProperty_**.
 
-First, you will notice that the first generic argument of all 3 properties is always **Model**. The reason is that although the parent of the properties differ, the root model type is always the same. It has to be declared on each property so we can use all of the properties directly on that root type; this frees us of having to extract each properties' parent by hand before we can bind.
-
-Secondly, you might have noticed that the type of the 3 properties is **_DefiniteModelProperty_**, not **_ModelProperty_**. **_ModelProperty_** is just the base type, with **_DefiniteModelProperty_** and **_ModelPropertyList_** being the possible extensions. A **_DefiniteModelProperty_** is a model property that is a direct, single property of its parent; for this simple binding tutorial we will focus on these.
+You might have noticed that the first generic argument of all 4 properties is always **Model**. The reason is that although the parent of the properties differ, the root model type is always the same. It has to be declared on each property so we can use all of the properties directly on that root type; this frees us of having to extract each properties' parent by hand before we can bind.
 
 
 ## Binding Components
@@ -103,7 +113,7 @@ public class HomePresenter extends Presenter<HomeView> {
 	
 	@Construct
 	public HomePresenter() {
-		this.model = new Model();
+		this.model = new Model("This is a read-only value");
 		
 		SubObject subObject = new SubObject();
 		this.model.setSubObject(subObject);
@@ -140,12 +150,17 @@ protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwabl
 	layout.setMargin(false);
 	layout.setSizeFull();
 		
-	TextField fieldA = this.accessor.bindTextFieldForProperty(ModelProperties.STRINGVALUE, NamingPattern.ofCaption("Field A"));
-	layout.addComponent(fieldA);
-	layout.setComponentAlignment(fieldA, Alignment.MIDDLE_RIGHT);
-	layout.setExpandRatio(fieldA, 1);
+	TextField fieldR = this.accessor.bindTextFieldForProperty(ModelProperties.READONLY, NamingPattern.ofCaption("Field ReadOnly"));
+	layout.addComponent(fieldR);
+	layout.setComponentAlignment(fieldR, Alignment.MIDDLE_RIGHT);
+	layout.setExpandRatio(fieldR, 1);
 		
-	TextField fieldB = this.accessor.bindTextFieldForProperty(ModelProperties.STRINGVALUE, NamingPattern.ofCaption("Field B"));
+	TextField fieldA = this.accessor.bindTextFieldForProperty(ModelProperties.STRINGVALUE, NamingPattern.ofCaption("Field StringValue (A)"));
+	layout.addComponent(fieldA);
+	layout.setComponentAlignment(fieldA, Alignment.MIDDLE_CENTER);
+	layout.setExpandRatio(fieldA, 0);
+		
+	TextField fieldB = this.accessor.bindTextFieldForProperty(ModelProperties.STRINGVALUE, NamingPattern.ofCaption("Field StringValue (B)"));
 	layout.addComponent(fieldB);
 	layout.setComponentAlignment(fieldB, Alignment.MIDDLE_CENTER);
 	layout.setExpandRatio(fieldB, 0);
@@ -164,6 +179,6 @@ Have a look at the injected **_ModelAccessor_**. An accessor does not have an ow
 
 This separation (**_ModelContainer_** in the **_Presenter_**, **_ModelAccessor_** in the **_View_**) refers to Cotton's MVP pattern, which cleanly separates the M as a third entity next to V and P. The **_Presenter_** is now able to control the model, while the **_View_**'s components will just be hooked onto it from accessor side.
 
-In the _buildUI()_ method we use the accessor to bind 2 **_TextField_**s to the same property: **_ModelProperties_**.**STRINGVALUE**. Then we build a **_CheckBox_** and register it as the active component that switches adding/removing the model to/from the container.
+In the _buildUI()_ method we use the accessor to bind a **_TextField_** to our **READONLY** property. Then we bind 2 **_TextField_**s to the same property: **_ModelProperties_**.**STRINGVALUE**. Then we build a **_CheckBox_** and register it as the active component that switches adding/removing the model to/from the container.
 
-When we now visit **_HomeView_** in a browser, we will see the 2 empty fields and the unchecked box. We cannot write into the fields; the model is currently not set into the container, so there is nothing to get the values of the fields from or write them to. By clicking on the box, the presenter will add the model to the container; this will cause the fields to be filled with the value of their property. We can now write into the fields; you will notice that changes made to each of them will be mirrored to the other, which is caused by the bi-directional binding mechanism. Another click on the box, the model will be taken from the container, the fields become unusable again. Another click, the model is in again, and the field's will display the value you had entered into the fields before unhooking the model.
+When we now visit **_HomeView_** in a browser, we will see the 3 empty fields and the unchecked box. We cannot write into the fields; the model is currently not set into the container, so there is nothing to get the values of the fields from or write them to. By clicking on the box, the presenter will add the model to the container; this will cause the fields to be filled with the value of their respective property. The field of the **_READONLY_** property is is automatically disabled, we cannot change the value using the component. But we can now write into the fields bound to **STRINGVALUE**; you will notice that changes made to each of them will be mirrored to the other, which is caused by the bi-directional binding mechanism. Another click on the box, the model will be taken from the container, the fields become unusable again. Another click, the model is in again, and the field's will display the value you had entered into the fields before unhooking the model.
