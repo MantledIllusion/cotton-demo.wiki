@@ -1,4 +1,4 @@
-In the last tutorial we learned how to bind components in a model that consists only of _**DefiniteModelProperties**_. As soon as we want to bind to properties where one of that properties' parents is a **_ModelPropertyList_**, we obviously need to specify which of its elements we are binding on; this is what this tutorial is all about.
+In the last tutorial we learned how to bind components in a model that consists only of _**ModelProperties**_. As soon as we want to bind to properties where one of that properties' parents is a **_ModelPropertyList_**, we obviously need to specify which of its elements we are binding on; this is what this tutorial is all about.
 
 **>>> Check out the code of this tutorial using [this](https://github.com/MantledIllusion/cotton-demo/tree/06b_listed_data_binding) branch.**
 
@@ -52,15 +52,15 @@ This time the **_Model_** class has a **_List_** field of **_SubObject_** instan
 ```java
 public interface ModelProperties {
 
-	public static final DefiniteModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
+	public static final ReadOnlyModelProperty<Model, Model> MODEL = ModelProperty.rootChild("model");
 
 	public static final ModelPropertyList<Model, SubObject> SUBOBJECTLIST = MODEL.registerChildList("subObjects",
 			model -> model.getSubObjects(), (model, subObjects) -> model.setSubObjects(subObjects));
 
-	public static final DefiniteModelProperty<Model, SubObject> SUBOBJECT = SUBOBJECTLIST
+	public static final ModelProperty<Model, SubObject> SUBOBJECT = SUBOBJECTLIST
 			.defineElementAsChild("subObject");
 
-	public static final DefiniteModelProperty<Model, String> STRINGVALUE = SUBOBJECT.registerChild("stringValue",
+	public static final ModelProperty<Model, String> STRINGVALUE = SUBOBJECT.registerChild("stringValue",
 			subObject -> subObject.getStringValue(), (subObject, stringValue) -> subObject.setStringValue(stringValue));
 }
 ```
