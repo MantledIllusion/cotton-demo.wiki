@@ -109,7 +109,7 @@ layout.addComponent(new Label("Sequence singleton2 # in manually injected bean a
 
 If visiting the **_HomeView_** in the browser now, you will see that the singletons with SINGLETON_ID_1 all print the same system hash code; they are all the same instances, no matter whether they are injected into the **_HomeView_**, the **_HomeView_**'s direct sub bean of the type **_BeanWithSequenceSingleton1_** or into the manually injected instances of the type **_BeanWithSequenceSingleton1and2_**.
 
-The reason is that the injections into **_HomeView_** and **_BeanWithSequenceSingleton1_** are done during the same injection sequence, the one started by the **_CottonUI_** when the **_HomeView_**'s URL is visited. Although being in different injection sequences, the injections of SINGLETON_ID_1 in both of the **_BeanWithSequenceSingleton1and2_** instances lead to the same singleton instance, as both of the sequences are sub sequences of the same parent sequence in which the singleton was introduced.
+The reason is that the injections into **_HomeView_** and **_BeanWithSequenceSingleton1_** are done during the same injection sequence, the one started when the **_HomeView_**'s URL is visited. Although being in different injection sequences, the injections of SINGLETON_ID_1 in both of the **_BeanWithSequenceSingleton1and2_** instances lead to the same singleton instance, as both of the sequences are sub sequences of the same parent sequence in which the singleton was introduced.
 
 The injection of SINGLETON_ID_2 in the **_BeanWithSequenceSingleton1and2_** instances is different; at the moment of triggering both of their injection sequences, the singleton is not defined in their parent sequence, so it will be defined in both of these sequences downstream (but neither up nor across), so the singleton of one is not available to the other.
 
@@ -144,7 +144,7 @@ The two **_Blueprint_** instances created on the go now define the singleton ins
 
 ## Understanding Globality
 
-Until now, we have only seen **_Injector_** instances that are injected themselves. That is normal, because the only injector instantiated manually is owned by the **_CottonUI_**. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
+Until now, we have only seen **_Injector_** instances that are injected themselves. That is normal, because the only injector instantiated manually is created once for every session. That injector is called the root **_Injector_**, as without being injected it has no parent **_Injector_**; it becomes the root of the whole injection tree.
 
 That makes the root **_Injector_** special in a way that it holds the global singleton pool; a pool that is completely seperated from the sequence singleton pools that are created dynamically as the injection tree grows downstream with every instantiation call on an injected **_Injector_**. The global singleton pool is a pool whose singletons are available in every injection sequence of the whole tree; in fact, the sequence in which a global singleton was defined in has absolutely no effect on the singleton's availability at all.
 
@@ -213,19 +213,17 @@ You will see that altough the beans **c** and **d** where created in completely 
 
 In the predefinition tutorial of sequence singletons we gave the sequence singletons to the **_Blueprint_** for injection to get our expected result. All singletons defined a **_Blueprint_**, in fact, are interpreted as sequence singletons. If it would be possible to define global singletons in a **_Blueprint_**, it could happen that an already injected bean with reference to that singleton would have a different instance than a second bean that was injected later using a **_Blueprint_** redefining the singleton, creating irreproducible behavior.
 
-As being said before, global singletons can be predefined at the creation of the root injector. Since the root injector in Cotton is nested in the **_CottonUI_**, global singletons can be predefined there.
-
-To do that, go to the **_CottonDemoUI_** and add the following line to its _configure()_ method:
+As being said before, global singletons can be predefined at the creation of the root injector. To do that, go to the **_CottonDemoServlet_** and add the following line to its _configure()_ method:
 
 ```java
-configuration.registerPredefinables(Singleton.of(GlobalSingleton.SINGLETON_ID_2, new GlobalSingleton("globally defined!")));
+config.registerPredefinables(Singleton.of(GlobalSingleton.SINGLETON_ID_2, new GlobalSingleton("globally defined!")));
 ```
 
-We have now predefined the singleton globally for everything that is injected from the **_CottonUI_** as the injection tree's root (which is, as you know, everything). 
+We have now predefined the singleton globally for everything that is injected session's **_Injector_** as the injection tree's root (which is, as you know, everything). 
 
-This is extremely helpful if you like to combine different DI systems together. For example, as we are using Spring Boot here, we could define a web service adapter singleton in the Spring Context that we **_@Autowire_** to our **_CottonDemoUI_** and then predefine there as a global singleton for Hura. Spring would still be responsible for the singleton, but it would be available for Hura injected beans also.
+This is extremely helpful if you like to combine different DI systems together. For example, as we are using Spring Boot here, we could define a web service adapter singleton in the Spring Context that we **_@Autowire_** to our **_CottonDemoServlet_** and then predefine there as a global singleton for Hura. Spring would still be responsible for the singleton, but it would be available for Hura injected beans also.
 
-You could also register autowired Spring beans as sequence singletons; you could implement a **_Blueprint_** template for every of your addressed views and make them Spring components. Then let Spring inject those templates into your **_CottonUI_** where you add them to the **_UrlResourceRegistry_**. If you want a Spring bean for just one view as a sequence singleton, autowire it into the corresponding template and then create a define method for a Hura singleton that returns the bean.
+You could also register autowired Spring beans as sequence singletons; you could implement a **_Blueprint_** template for every of your addressed views and make them Spring components. Then let Spring inject those templates into your **_CottonServlet_** where you add them to the **_UrlResourceRegistry_**. If you want a Spring bean for just one view as a sequence singleton, autowire it into the corresponding template and then create a define method for a Hura singleton that returns the bean.
 
 Back to topic: create the class **_BeanWithGlobalSingleton2_** in **_HomeView_**'s package:
 
@@ -244,7 +242,7 @@ BeanWithGlobalSingleton2 e = this.injector.instantiate(BeanWithGlobalSingleton2.
 layout.addComponent(new Label("The predefined Global singleton has the id '"+e.globalSingleton2.id+"'"));
 ```
 
-If the global singleton 2 were not predefined, its id would have to be "Constructed by injection" as that is the only constructor Hura could use for its injection, but since it's predefined, it has the exact id we entered in the **_CottonDemoUI_**.
+If the global singleton 2 were not predefined, its id would have to be "Constructed by injection" as that is the only constructor Hura could use for its injection, but since it's predefined, it has the exact id we entered in the **_CottonDemoServlet_**.
 
 
 # Final Words
