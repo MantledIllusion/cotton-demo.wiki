@@ -65,7 +65,7 @@ One of these three things can be configured to happen if a property is unset or 
 
 For our tutorial, we will go with the default value.
 
-Now go in the **_CottonDemoUI_** and add the following line to the **_configure()_** method:
+Now go in the **_CottonDemoServlet_** and add the following line to the **_configure()_** method:
 
 ```java
 configuration.registerPredefinables(Property.of(PropertiedBean.PROPERTY_KEY, "predefined value"));
@@ -85,7 +85,7 @@ layout.addComponent(new Label("Non-matching value: " + this.injector.instantiate
 
 We have now added three labels that display differently injected properties:
 
-The first one is a simple injection of the bean possessing the property without any additional predefinition; the bean will receive the property defined in the **_CottonDemoUI_**.
+The first one is a simple injection of the bean possessing the property without any additional predefinition; the bean will receive the property defined in the **_CottonDemoServlet_**.
 
 The second one uses a **_Blueprint_** to spontaneously override the property with a different value.
 
