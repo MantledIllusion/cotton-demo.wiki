@@ -162,7 +162,7 @@ Then, let Hura inject an **_Injector_** into the **_HomeView_**:
 private Injector injector;
 ```
 
-It is important to note that the **_Injector_** is injected itself, not created by ```new()```; the reason is that the injector needs life cycle management itself, as it remembers the beans it created to enable their later destruction, so when **_HomeView_** is destroyed by **_CottonUI_** on navigating away, **_HomeView_**'s injector will be triggered to destroy everything it has been created as well.
+It is important to note that the **_Injector_** is injected itself, not created by ```new()```; the reason is that the injector needs life cycle management itself, as it remembers the beans it created to enable their later destruction, so when **_HomeView_** is destroyed on navigating away, **_HomeView_**'s injector will be triggered to destroy everything it has been created as well.
 
 Now add the following to the _buildUI()_ method:
 
@@ -248,19 +248,18 @@ When the template is parsed during **_Blueprint_** generation, the _define()_ me
 
 For the method in our template, it instructs the generated **_Blueprint_** to bind our interface **_BeanPlaceholder_** to the class **_BeanTypeF_**.
 
-As a result, we can now register our template at the **_UrlResourceRegistry_** of the **_CottonDemoUI_** instead of the **_HomeView_** class:
+As a result, we can now register our template at the **_UrlResourceRegistry_** of the **_CottonDemoServlet_** instead of the **_HomeView_** class:
 
 ```java
-private static final UrlResourceRegistry URL_REGISTRY = new UrlResourceRegistry();
-	
-static {
-	URL_REGISTRY.registerViewResource(Blueprint.from(new HomeViewBlueprint()));
+@Override
+protected UrlResourceRegistry configure(TemporalCottonServletConfiguration config) {
+	UrlResourceRegistry resourceRegistry = new UrlResourceRegistry();
+	resourceRegistry.registerViewResource(Blueprint.from(new HomeViewBlueprint()));
+	return resourceRegistry;
 }
 ```
 
-When the **_HomeView_**'s URL is now visited, the **_CottonDemoUI_** will use the **_Blueprint_** for injection. Using the **_Blueprint_**, the **_CottonDemoUI_**'s **_Injector_** will instantiate **_HomeView_**.
-
-Upon injecting the view, it will stumple open the annotated **_BeanPlaceholder_** interface, which it will be resolved using the defined type allocation to **_BeanTypeF_**, causing a **_BeanTypeF_** instance to be instantiated and injected into the view.
+When the **_HomeView_**'s URL is now visited, the **_Blueprint_** will be used for injection instead of the raw **_HomeView_** class. Upon injecting the view, the **_Injector_** will stumple open the annotated **_BeanPlaceholder_** interface, which it will be resolved using the defined type allocation to **_BeanTypeF_**, causing a **_BeanTypeF_** instance to be instantiated and injected into the view.
 
 
 # Final words
@@ -268,3 +267,5 @@ Upon injecting the view, it will stumple open the annotated **_BeanPlaceholder_*
 Note that the injection techniques shown above are cleanly seperated into single tutorials, but they are completely compatible to be combined with each other.
 
 You could instantiate a type A using a **_Blueprint_** generated out of a template for A, where A has a constructor requiring an injected bean implementing interface I, which is resolved using a bean allocation to the I implementing type B in A's template, while B has a private (but with _@Construct_ annotated) constructor.
+
+Those techniques are not provided on Cotton, but by Hura, as it is the injection framework.
