@@ -74,6 +74,6 @@ public class HomePresenter extends Presenter<HomeView> {
 
 The **_Presenter_** just switches the locale.
 
-Note how we used **_WebEnv_** in both classes; it is a resource that gives static access to web environment functions of the current **_CottonUI_** instance.
+Note how we used **_WebEnv_** in both classes; it is a resource that gives static access to web environment functions of the current session.
 
 When visiting **_HomeView_** now, it greets the user in english, because **_Locale.US_** is the default locale and we did not change it. Upon click, the query param "?lang=fra" is added to the URL, the page refreshes and now greets the user in french.
