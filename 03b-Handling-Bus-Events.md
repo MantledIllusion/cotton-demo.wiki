@@ -1,6 +1,6 @@
 As seen in the previous example, **_Presenters_** are automatically and anonymously injected for a **_View_** on its demand. As a result, if a **_Presenter_** has to trigger another to do something, it cannot inject and call it - an event bus is needed.
 
-Cotton has a central event bus that stays completely hidden from the developer; you don't need to handle it, Cotton will. Basically, it is a global singleton existing once per **_CottonUI_**. 
+Cotton has a central event bus that stays completely hidden from the developer; you don't need to handle it, Cotton will. Basically, it is a global singleton existing once per session. 
 
 Every **_Presenter_** subscribes to it automatically; or to be specific, the **_Presenter_**'s super type **_EventBusSubscriber_** does, so when in need for subscriber to the event bus that does not present a **_View_**, extend **_EventBusSubscriber_**; the functionality is alike.
 
