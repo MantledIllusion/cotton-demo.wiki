@@ -17,10 +17,10 @@ textfield.placeholder = Please enter...
 textfield.description = Enter something!
 ```
 
-... and configure it as a localization in the **_CottonDemoUI_**:
+... and configure it as a localization in the **_CottonDemoServlet_**:
 
 ```java
-configuration.registerLocalization("text", "properties", Charset.forName("UTF-8"), Locale.ENGLISH);
+config.registerLocalization("text", "properties", Charset.forName("UTF-8"), Locale.ENGLISH);
 ```
 
 We also add **vaadin_logo.png** to the resources, a down scaled version of Vaadin's logo.
