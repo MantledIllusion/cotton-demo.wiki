@@ -75,7 +75,7 @@ The **_Presenter_** also has the query param, but it does not need the rules; th
 
 Instead, the **_HomePresenter_** listens for the click and sets the query param to a random value when it occurrs. 
 
-Also, it subscribes for the **_NavigationEvent_** that is dispatched by the **_CottonUI_** on parameter change; the **_Presenter_** changing the query param after a click will trigger that event, but also when the user re-types the param in the browser URL. On change, we trigger the **_HomeView_** to refresh the **_Button_** caption.
+Also, it subscribes for the **_NavigationEvent_** that is dispatched on parameter change; the **_Presenter_** changing the query param after a click will trigger that event, but also when the user re-types the param in the browser URL. On change, we trigger the **_HomeView_** to refresh the **_Button_** caption.
 
 If you now visit the **_HomeView_** without the query param, "Visitor" is automatically set. On click, it will be set to one of the random values.
 
