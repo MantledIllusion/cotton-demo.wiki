@@ -28,13 +28,21 @@ public class DeepView extends View {
 }
 ```
 
-...and register it at the **_CottonDemoUI_**:
+...and register it at the **_CottonDemoServlet_**:
 
 ```java
-URL_REGISTRY.registerViewResource(DeepView.class);
+@Override
+protected UrlResourceRegistry configure(TemporalCottonServletConfiguration config) {
+	config.setPreserveOnRefresh(true);
+		
+	UrlResourceRegistry resourceRegistry = new UrlResourceRegistry();
+	resourceRegistry.registerViewResource(HomeView.class);
+	resourceRegistry.registerViewResource(DeepView.class);
+	return resourceRegistry;
+}
 ```
 
-Also, while you are at it, add ```@PreserveOnRefresh``` to the **_CottonDemoUI_**. It's a Vaadin annotation that allows reusing a Vaadin **_UI_** instance for the same session, even on refresh, navigation or similar.
+Also we have set preserve on refresh on the configuration. It's the configuration version of ```@PreserveOnRefresh``` a Vaadin annotation that allows reusing a Vaadin **_UI_** instance for the same session, even on refresh, navigation or similar.
 
 As usual, replace the _buildUI()_ method of **_HomeView_** with this code:
 
@@ -89,6 +97,6 @@ public class HomePresenter extends Presenter<HomeView> {
 
 Upon click, the **_WebEnv_** is called for navigation; as target, we give our **_DeepView_** to **_NavigationTarget_**, which is able to retrieve the URL from the _@Addressed_ annotation.
 
-Also note that we are reacting on **_NavigationAnnouncementEvent_** being thrown on the event bus by the **_CottonDemoUI_**. They are thrown every time when something triggers a navigation, but before it is executed; subscribers get the change to deny the navigation (for example because there is unsaved data in a **_View_**). In out example, we deny navigation when the **_CheckBox_** in the **_HomeView_** is marked.
+Also note that we are reacting on **_NavigationAnnouncementEvent_** being thrown on the event bus. They are thrown every time when something triggers a navigation, but before it is executed; subscribers get the change to deny the navigation (for example because there is unsaved data in a **_View_**). In out example, we deny navigation when the **_CheckBox_** in the **_HomeView_** is marked.
 
 When we now visit the **_HomeView_**, we can use the **_Button_** to navigate to **_DeepView_**; as long as the **_CheckBox_** is not marked. If it is, we cannot navigate; not by button, nor by the browser controls or entering the URL of **_DeepView_** by hand.
