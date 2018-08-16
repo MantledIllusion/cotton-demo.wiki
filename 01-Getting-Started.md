@@ -80,7 +80,7 @@ Note the created _@Redirect_ in for the empty path "" in the _@Addressed_ annota
 
 In native Vaadin, the root of your application's representation is Vaadin's UI class. Cotton overrides this class to do its magic, so you do not have to override it yourself. Instead, you override the **_CottonServlet_**, which gives you the exact same options as the UI would have, with the opposite that your configuration done in the servlet only has to be executed once on server startup instead of every time a UI instance is created for a new session.
 
-First extend the abstract **_CottonServlet_** class, which will require you to implement the _configure()_ method. It will have to return an instance of **_UrlResourceRegistry_**. This registry contains all of the URL->View mappings your application might have. These mapping are static, so we will set up the registry as a static field and return it in the method:
+First extend the abstract **_CottonServlet_** class, which will require you to implement the _configure()_ method:
 
 ```java
 @WebServlet("/*")
@@ -89,10 +89,8 @@ public class CottonDemoServlet extends CottonServlet {
 	private static final long serialVersionUID = 1L;
 
 	@Override
-	protected UrlResourceRegistry configure(TemporalCottonServletConfiguration config) {
-		UrlResourceRegistry resourceRegistry = new UrlResourceRegistry();
-		resourceRegistry.registerViewResource(HomeView.class);
-		return resourceRegistry;
+	protected void configure(TemporalCottonServletConfiguration config) {
+		config.registerViewResource(HomeView.class);
 	}
 }
 ```
