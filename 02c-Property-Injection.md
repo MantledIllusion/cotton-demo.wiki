@@ -48,7 +48,9 @@ public class PropertiedBean {
 	
 	public static final String PROPERTY_KEY = "property.key";
 
-	@Property(value=PROPERTY_KEY, matcher="\\D+", useDefault=true, defaultValue="default value")
+	@Property(PROPERTY_KEY)
+	@Matches("\\D+")
+	@DefaultValue("default value")
 	public String property;
 }
 ```
@@ -59,8 +61,8 @@ The matcher we have defined will validate that the properties' value matches the
 
 One of these three things can be configured to happen if a property is unset or the matcher does not match:
 
-* If the annotation attribute **forced** was set to true, so an exception is thrown
-* Else if the annotation attribute **useDefault** was set to true, whatever is set to the attribute **defaultValue** is injected into the field. Note that the default value has to match the matcher as well!
+* If the property is not optional or there is no default value, an exception is thrown
+* Else if there is a default value, then it is injected into the field. Note that the default value has to match the matcher as well!
 * Else the property key is set to the field as the last possible fallback
 
 For our tutorial, we will go with the default value.
@@ -73,20 +75,31 @@ configuration.registerPredefinables(Property.of(PropertiedBean.PROPERTY_KEY, "pr
 
 Just as predefing singletons, properties for the root **_Injector_** can be defined on the configuration as well.
 
-Last but not least, go to the **_HomeView_** and add the following lines:
+Last but not least, go to the **_HomeView_** and add the following property injections...
 
 ```java
-layout.addComponent(new Label("Predefined value: " + this.injector.instantiate(PropertiedBean.class).property));
-layout.addComponent(new Label("Spontaneous value: " + this.injector.instantiate(Blueprint
-		.of(PropertiedBean.class, Property.of(PropertiedBean.PROPERTY_KEY, "spontaneous value"))).property));
-layout.addComponent(new Label("Non-matching value: " + this.injector.instantiate(Blueprint
-		.of(PropertiedBean.class, Property.of(PropertiedBean.PROPERTY_KEY, "0"))).property));
+@Inject
+private PropertiedBean predefined;
+@Inject
+@Adjust(properties=@PropertyDef(key=PropertiedBean.PROPERTY_KEY, value="spontaneous value"))
+private PropertiedBean spontaneous;
+@Inject
+@Adjust(properties=@PropertyDef(key=PropertiedBean.PROPERTY_KEY, value="0"))
+private PropertiedBean nonMatching;
+```
+
+... and these lines in the _buildUI_ method:
+
+```java
+layout.addComponent(new Label("Predefined value: " + this.predefined.property));
+layout.addComponent(new Label("Spontaneous value: " + this.spontaneous.property));
+layout.addComponent(new Label("Non-matching value: " + this.nonMatching.property));
 ```
 
 We have now added three labels that display differently injected properties:
 
-The first one is a simple injection of the bean possessing the property without any additional predefinition; the bean will receive the property defined in the **_CottonDemoServlet_**.
+The first one is a simple injection of the bean possessing the property without any additional adjustment; the bean will receive the property defined in the **_CottonDemoServlet_**.
 
-The second one uses a **_Blueprint_** to spontaneously override the property with a different value.
+The second one uses an adjustment to spontaneously override the property with a different value.
 
-The third one also overrides the property, but with the value "0" that does not match the non-numeric matcher of **_PropertiedBean_**; as a result, the default value will be set.
+The third one also adjusts the property, but with the value "0" that does not match the non-numeric matcher of **_PropertiedBean_**; as a result, the default value will be set.
