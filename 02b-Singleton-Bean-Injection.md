@@ -12,12 +12,14 @@ There are 2 types of singletons in Hura, which are sequence and global singleton
 In HomeView, exchange the _buildUI()_ method with this:
 
 ```java
+private VerticalLayout layout;
+
 @Override
 protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwable {
 	HorizontalLayout mainLayout = new HorizontalLayout();
 	mainLayout.setSizeFull();
 	
-	VerticalLayout layout = new VerticalLayout();
+	layout = new VerticalLayout();
 	mainLayout.addComponent(layout);
 	mainLayout.setComponentAlignment(layout, Alignment.MIDDLE_CENTER);
 		
@@ -25,10 +27,14 @@ protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwabl
 	
 	return mainLayout;
 }
+	
+@Process(Phase.FINALIZE)
+private void fillUI() {
+
+}
 ```
 
-Now we can add labels with the text of every singleton we inject into **_HomeView_**.
-
+Now we can add labels with the text of every singleton we inject into **_HomeView_** in the _fillUI()_ method. We need that extra method that will be called after injection, because we cannot start new injection sequences during the injection sequence that calls _buildUI()_. Of course, in a normal szenario, you would never fill a UI like this; you would inject directly needed beans in the parent injection sequence using ```@Inject```; this is just for demonstration purposes.
 
 # Sequence Singletons
 
@@ -36,9 +42,9 @@ Now we can add labels with the text of every singleton we inject into **_HomeVie
 
 An injection sequence is a traversing sequence of injections that automatically trigger each other from a root of manually calling an **_Injector_** once for a single instantiation. Every bean that gets injected during that call (regardless whether for an **@Inject** annotated field, constructor parameter or whatever) belongs to the same injection sequence, no matter how deep the injection of sub beans goes.
 
-An injection sequence can have sub sequences as long as the parent sequence injects an **_Injector_**; any manual instantiation call to that **_Injector_** will be a sub sequence to the sequence that injected the **_Injector_**.
+An injection sequence can have sub sequences as long as the parent sequence injects an **_Injector_**; any manual instantiation call to that **_Injector_** will be a sub sequence to the sequence that injected the **_Injector_**. 
 
-Note that if an injected **_Injector_** is called for instantiation during any running injection sequence (no matter if its the one that injected the **_Injector_** or not), that call still causes a sub sequence, even though it is nested into the other injection. If a manual injection has to be performed during a running injection sequence that has to be done inside the context of that very well sequence, use the **_TemporalInjectorCallback_**.
+Note that you cannot start a sub sequence on an injected **_Injector_** when the sequence that injected it is still running. If a manual injection has to be performed during a running injection sequence that has to be done inside the context of that very well sequence, use the **_TemporalInjectorCallback_**.
 
 Due to their nature, injection sequences form a tree-like shape, the injection tree, with new branches forming at every manual instantiation call on an **_Injector_**.
 
@@ -93,7 +99,7 @@ private BeanWithSequenceSingleton1 bean;
 private Injector injector;
 ```
 
-In the _buildUI()_ method add to following:
+In the _fillUI()_ method add to following:
 
 ```java
 layout.addComponent(new Label("Sequence singleton1 # in this view: " + System.identityHashCode(sequenceSingleton)
@@ -122,7 +128,7 @@ As being said at the end of last tutorial, injecting the same type multiple time
 
 In the previous tutorial they were created by Hura on demand during the injection sequences; when defining injection preconditions is needed, the one tool to use is the **_Blueprint_**.
 
-In the **_HomeView_**'s _buildUI()_ method again, add:
+In the **_HomeView_**'s _fillUI()_ method again, add:
 
 ```java
 SequenceSingleton singleton = new SequenceSingleton();
@@ -183,7 +189,8 @@ Then create the class **_BeanWithGlobalSingleton1_** in the same package:
 ```java
 public class BeanWithGlobalSingleton1 {
 
-	 @Inject(value=GlobalSingleton.SINGLETON_ID_1, singletonMode=SingletonMode.GLOBAL)
+	 @Global
+	 @Inject(GlobalSingleton.SINGLETON_ID_1)
 	 GlobalSingleton globalSingleton1;
 }
 
@@ -195,7 +202,7 @@ The default mode for singletons is sequence, since sequence singletons are neede
 
 This is especially true when you think of the tree like view structure as equivalent of the injection tree. Having global singletons as the default would require the developer to remind manually using the sequence mode over and over again in order not to break anything; singleton names like "model" seem to make sense, but are potentially dangerous since the probability of having another "model" named singleton in the global pool is much, much higher than having one in the sequence pool.
 
-To continue, add these lines to the **_HomeView_**:
+To continue, add these lines to **_HomeView_**'s _fillUI()_ method:
 
 ```java
 BeanWithGlobalSingleton1 c = this.injector.instantiate(BeanWithGlobalSingleton1.class);
@@ -230,8 +237,9 @@ Back to topic: create the class **_BeanWithGlobalSingleton2_** in **_HomeView_**
 ```java
 public class BeanWithGlobalSingleton2 {
 
-	 @Inject(value=GlobalSingleton.SINGLETON_ID_2, singletonMode=SingletonMode.GLOBAL)
-	 GlobalSingleton globalSingleton2;
+	@Global
+	@Inject(GlobalSingleton.SINGLETON_ID_2)
+	GlobalSingleton globalSingleton2;
 }
 ```
 
