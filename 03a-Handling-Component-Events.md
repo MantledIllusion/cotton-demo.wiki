@@ -48,7 +48,7 @@ A **_Presenter_** will now have to listen to the **_Button_** being clicked and 
 ```java
 public class HomePresenter extends Presenter<HomeView> {
 
-	@Listen(@ActiveComponent(HomeView.BTN_COMPONENT_ID))
+	@Listen(HomeView.BTN_COMPONENT_ID)
 	private void handleBtnClicked(ClickEvent event) {
 		getView().increment();
 	}
@@ -59,9 +59,9 @@ There are a few remarkable things here.
 
 First, we extend the **_Presenter_** class, where **_HomeView_** is the generic type. That enables us to define on **_Presenter_** side what type of **_View_** we are presenting; as a result, the _getView()_ method returns exactly that **_View_** type.
 
-Next we have added a method called _handleBtnClicked()_. Since it is annotated with _@Listen_, it is destined to listen to some active component of the **_Presenter_**'s **_View_**. We can define which component to listen to by giving the componentId of our button using _@ActiveComponent_. Note that we can add as many active components to listen to to the annotation as we want; if we specify no component in particular, we are even listening to all active components that are registered on the **_View_**.
+Next we have added a method called _handleBtnClicked()_. Since it is annotated with _@Listen_, it is destined to listen to some active component of the **_Presenter_**'s **_View_**. We can define which component to listen to by providing the componentId of our button. Note that we can add as many active components to listen to to the annotation as we want.
 
-Also have a look at the method's only parameter; **_ClickEvent_**, the event we want to react on. Again, we do not need to specify a specific event type here, but then the method would be called by absolutely every event the component fires; even on a **_Button_** those are many, like **_FocusEvent_** or similar; so you will most likely always specify the event type to listen to.
+Also have a look at the method's only parameter; **_ClickEvent_**, the event we want to react on. We do not need to specify the event type as method parameter if we define it as 'anonymous event' in the _@Listen_ annotation; that way we can also define a listening method that gets triggered for completely different event types.
 
 In the method, we call _getView()_ to receive our **_HomeView_** and to call _increment()_ on it.
 
