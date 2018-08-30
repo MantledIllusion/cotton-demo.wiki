@@ -94,7 +94,7 @@ public class HomePresenter extends Presenter<HomeView> {
 		this.container.setModel(model);
 	}
 	
-	@Listen(@ActiveComponent(HomeView.INDEX_SELECT_COMPONENT_ID))
+	@Listen(HomeView.INDEX_SELECT_COMPONENT_ID)
 	private void handleIndexClicked(ValueChangeEvent<Integer> event) {
 		getView().showForIndex(event.getValue());
 	}
