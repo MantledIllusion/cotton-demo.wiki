@@ -51,7 +51,7 @@ public class HomePresenter extends Presenter<HomeView> {
 	@RequiredCookie(value = "freetext")
 	private Cookie cookie;
 
-	@Listen(@ActiveComponent(HomeView.FIELD_COMPONENT_ID))
+	@Listen(HomeView.FIELD_COMPONENT_ID)
 	private void handleValueChange(ValueChangeEvent<String> event) {
 		this.cookie.setValue(event.getValue());
 		getView().refreshField();
