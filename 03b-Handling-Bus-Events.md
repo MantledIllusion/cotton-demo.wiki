@@ -50,7 +50,7 @@ public class ButtonSwitchPresenter extends Presenter<ButtonSwitchView> {
 	@Property(ID_PROPERTY_KEY)
 	private String id;
 	
-	@Listen(@ActiveComponent(ButtonSwitchView.BTN_COMPONENT_ID))
+	@Listen(ButtonSwitchView.BTN_COMPONENT_ID)
 	private void handleBtnClicked(ClickEvent event) {
 		dispatch(new SwitchEvent(this.id));
 	}
@@ -80,26 +80,31 @@ Next we need to inject us some **_ButtonSwitchView_** instances; go into **_Home
 
 ```java
 @Inject
-private Injector injector;
+@Adjust(properties=@PropertyDef(key=ButtonSwitchPresenter.ID_PROPERTY_KEY, value="one"))
+private ButtonSwitchView aOne;
+@Inject
+@Adjust(properties=@PropertyDef(key=ButtonSwitchPresenter.ID_PROPERTY_KEY, value="two"))
+private ButtonSwitchView aTwo;
+@Inject
+@Adjust(properties=@PropertyDef(key=ButtonSwitchPresenter.ID_PROPERTY_KEY, value="one"))
+private ButtonSwitchView bOne;
+@Inject
+@Adjust(properties=@PropertyDef(key=ButtonSwitchPresenter.ID_PROPERTY_KEY, value="two"))
+private ButtonSwitchView bTwo;
 	
 @Override
 protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwable {
 	HorizontalLayout mainLayout = new HorizontalLayout();
 	mainLayout.setSizeFull();
-		
-	HorizontalLayout layout = new HorizontalLayout();
+	
+	HorizontalLayout layout = new HorizontalLayout(this.aOne, this.aTwo, this.bOne, this.bTwo);
 	mainLayout.addComponent(layout);
 	mainLayout.setComponentAlignment(layout, Alignment.MIDDLE_CENTER);
-		
-	layout.addComponent(this.injector.instantiate(ButtonSwitchView.class, Property.of(ButtonSwitchPresenter.ID_PROPERTY_KEY, "one")));
-	layout.addComponent(this.injector.instantiate(ButtonSwitchView.class, Property.of(ButtonSwitchPresenter.ID_PROPERTY_KEY, "two")));
-	layout.addComponent(this.injector.instantiate(ButtonSwitchView.class, Property.of(ButtonSwitchPresenter.ID_PROPERTY_KEY, "one")));
-	layout.addComponent(this.injector.instantiate(ButtonSwitchView.class, Property.of(ButtonSwitchPresenter.ID_PROPERTY_KEY, "two")));
-		
+	
 	return mainLayout;
 }
 ```
 
-We have injected ourselves an **_Injector_**; using it we inject 4 instances of **_ButtonSwitchView_**, alternating between "one" and "two" as **_Property_**.
+We have injected ourselves 4 instances of **_ButtonSwitchView_**, alternating between "one" and "two" as **_Property_**.
 
 Opening **_HomeView_** in a browser now, we will get 4 **_Buttons_**; every time one is pressed, the other one with the same id will switch its enablement.
