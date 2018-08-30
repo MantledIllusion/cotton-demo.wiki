@@ -1,4 +1,4 @@
-This Wiki will show you some in-depth examples on how to utilize Cotton.
+This Wiki will show you some in-depth examples on how to utilize Cotton. **It is currently based on Cotton version 1.0.0**.
 
 The master of the **cotton-demo** repository is the basis all of the tutorials work with. It is based on a [Spring Initializr](https://start.spring.io/) with a Vaadin dependency; then Vaadin was exchanged with Cotton.
 
