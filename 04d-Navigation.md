@@ -32,13 +32,11 @@ public class DeepView extends View {
 
 ```java
 @Override
-protected UrlResourceRegistry configure(TemporalCottonServletConfiguration config) {
+protected void configure(TemporalCottonServletConfiguration config) {
+	config.registerViewResource(HomeView.class);
+	config.registerViewResource(DeepView.class);
+	
 	config.setPreserveOnRefresh(true);
-		
-	UrlResourceRegistry resourceRegistry = new UrlResourceRegistry();
-	resourceRegistry.registerViewResource(HomeView.class);
-	resourceRegistry.registerViewResource(DeepView.class);
-	return resourceRegistry;
 }
 ```
 
@@ -80,7 +78,7 @@ boolean doDeny() {
 ```java
 public class HomePresenter extends Presenter<HomeView> {
 
-	@Listen(@ActiveComponent(HomeView.BTN_COMPONENT_ID))
+	@Listen(HomeView.BTN_COMPONENT_ID)
 	private void handleBtnClicked(ClickEvent event) {
 		WebEnv.navigateTo(NavigationTarget.of(DeepView.class));
 	}
