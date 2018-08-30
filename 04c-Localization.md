@@ -21,10 +21,10 @@ welcome.message = Bonjour{0}
 
 We have now 2 localizing sources: one for english, once for french.
 
-Now add this line to the _configure()_ method of the **_CottonDemoUI_**:
+Now add this line to the _configure()_ method of the **_CottonDemoServlet_**:
 
 ```java
-configuration.registerLocalization("text", "properties", Charset.forName("UTF-8"), Locale.ENGLISH, Locale.FRENCH);
+config.registerLocalization("text", "properties", Charset.forName("UTF-8"), Locale.ENGLISH, Locale.FRENCH);
 ```
 
 The files are now registered as resources. Note that resource files have to have exactly the same key set as their siblings of other languages; if not, Cotton will throw an exception.
@@ -65,7 +65,7 @@ The view now displays a greeting in a **_Label_** and shows a registred **_Butto
 ```java
 public class HomePresenter extends Presenter<HomeView> {
 
-	@Listen(@ActiveComponent(HomeView.BTN_COMPONENT_ID))
+	@Listen(HomeView.BTN_COMPONENT_ID)
 	private void handleBtnClick(ClickEvent event) {
 		WebEnv.setCurrentLocale(getView().getOtherLocale());
 	}
