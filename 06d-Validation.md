@@ -225,7 +225,7 @@ This button will trigger the second validation stage, so we will also need to ad
 private static final ValidationContext<Model> VALIDATIONCONTEXT = ValidationContext.of(DividableBy3Validator.class)
 			.and(DividableBy7Validator.class).and(SumOver17Validator.class).build();
 
-@Listen(@ActiveComponent(HomeView.VALIDATE_BTN_COMPONENT_ID))
+@Listen(HomeView.VALIDATE_BTN_COMPONENT_ID)
 private void handleValidateClick(ClickEvent event) {
 	switch (this.container.validate(VALIDATIONCONTEXT)) {
 	case VALID:
