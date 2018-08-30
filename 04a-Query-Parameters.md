@@ -57,7 +57,7 @@ public class HomePresenter extends Presenter<HomeView> {
 	@RequiredQueryParam(value="name")
 	private QueryParam param;
 
-	@Listen(@ActiveComponent(HomeView.BTN_COMPONENT_ID))
+	@Listen(HomeView.BTN_COMPONENT_ID)
 	private void handleBtnClicked(ClickEvent event) {
 		this.param.setValues(SOME_NAMES[(int) Math.round(Math.random()*2)]);
 	}
