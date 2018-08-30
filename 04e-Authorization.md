@@ -75,10 +75,6 @@ public class LoginMask extends LoginView {
 		
 		return layout;
 	}
-	
-	void login(DemoUser user) {
-		WebEnv.logIn(user);
-	}
 }
 ```
 
@@ -90,17 +86,17 @@ public class LoginPresenter extends Presenter<LoginMask> {
 	@Listen
 	private void handleBtnClicked(ClickEvent event) {
 		String[] rights = (String[]) event.getButton().getData();
-		getView().login(new DemoUser(rights.length > 0 ? "Priviledged_User" : "Unpriviledged_User", rights));
+		WebEnv.logIn(new DemoUser(rights.length > 0 ? "Priviledged_User" : "Unpriviledged_User", rights));
 	}
 }
 ```
 
-Of course that view is just for testing; it simply offers to **_Button_** to either log in a user that has the right to access restricted views or one that doesn't. Note that using _logInAndReturn()_ in **_LoginMask_** is needed for the forwarding to work.
+Of course that view is just for testing; it simply offers to **_Button_** to either log in a user that has the right to access restricted views or one that doesn't.
 
 Now we configure **_LoginMask_** at the **_CottonDemoServlet_**:
 
 ```java
-config.registerLoginView(Blueprint.of(LoginMask.class));
+config.registerLoginProvider(LoginProvider.byView(LoginMask.class));
 ```
 
 Before we write a **_View_** with restricted access, we should first write an abstract **_View_** + **_Presenter_** that can be extended by every **_View_** requiring a log in/out functionality in the upper right corner:
@@ -146,7 +142,7 @@ abstract class AbstractUserView extends View {
 ```java
 public abstract class AbstractUserPresenter<V extends AbstractUserView> extends Presenter<V> {
 
-	@Listen(@ActiveComponent(AbstractUserView.USER_BTN_COMPONENT_ID))
+	@Listen(AbstractUserView.USER_BTN_COMPONENT_ID)
 	private void handleUserBtnClicked(ClickEvent event) {
 		if (WebEnv.isLoggedIn()) {
 			WebEnv.logOut();
@@ -194,7 +190,7 @@ public class RestrictedAccessView extends AbstractUserView {
 ```java
 public class RestrictedAccessPresenter extends AbstractUserPresenter<RestrictedAccessView> {
 
-	@Listen(@ActiveComponent(RestrictedAccessView.BTN_COMPONENT_ID))
+	@Listen(RestrictedAccessView.BTN_COMPONENT_ID)
 	private void handleBtnClicked(ClickEvent event) {
 		WebEnv.logOut();
 	}
@@ -204,10 +200,10 @@ public class RestrictedAccessPresenter extends AbstractUserPresenter<RestrictedA
 
 As you can see, we simply added _@Restricted_ to the **_View_** and gave the name of the required right to it. When **_RestrictedAccessView_** is visited, the annotation will automatically cause a 403 **_WebException_** if no user or a user without its rights is logged in; in the first case, Cotton will automatically react with showing **_LoginMask_**.
 
-Now add **_RestrictedAccessView_** to **_CottonDemoServlet_**'s **_UrlResourceRegistry_**:
+Now add **_RestrictedAccessView_** to **_CottonDemoServlet_**:
 
 ```java
-URL_REGISTRY.registerViewResource(RestrictedAccessView.class);
+config.registerViewResource(RestrictedAccessView.class);
 ```
 
 We can now already access **_RestrictedAccessView_** per URL, but we want to navigate to it from **_HomeView_**, so we will change **_HomeView_** to extend **_AbstractUserView_**. Also we will replace its _buildUI()_ method with:
@@ -234,7 +230,7 @@ Then we create a **_HomePresenter_**, extending **_AbstractUserPresenter_**:
 ```java
 public class HomePresenter extends AbstractUserPresenter<HomeView> {
 
-	@Listen(@ActiveComponent(HomeView.BTN_COMPONENT_ID))
+	@Listen(HomeView.BTN_COMPONENT_ID)
 	private void handleBtnClick(ClickEvent event) {
 		WebEnv.navigateTo(RestrictedAccessView.class);
 	}
