@@ -121,7 +121,7 @@ public class HomePresenter extends Presenter<HomeView> {
 		subObject.setStringValue("foobar");
 	}
 	
-	@Listen(@ActiveComponent(HomeView.SWITCH_CB_COMPONENT_ID))
+	@Listen(HomeView.SWITCH_CB_COMPONENT_ID)
 	private void handleSwitch(ValueChangeEvent<Boolean> event) {
 		this.container.setModel(event.getValue() ? this.model : null);
 	}
