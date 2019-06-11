@@ -10,7 +10,7 @@ Independent beans are the default type of bean. They are instantiated, injected 
 
 In HomeView, exchange the _buildUI()_ method with this:
 
-```java
+````java
 private HorizontalLayout layout;
 
 @Override
@@ -26,7 +26,7 @@ protected Component buildUI(TemporalActiveComponentRegistry reg) throws Throwabl
 		
 	return mainLayout;
 }
-```
+````
 
 Now we can add labels with the text of every bean we inject into **_HomeView_**.
 
